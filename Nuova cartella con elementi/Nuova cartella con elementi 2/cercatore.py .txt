@@ -1,0 +1,25 @@
+import os
+
+# --- CONFIGURAZIONE ---
+# Il robot cercherà nella cartella Utente (Foto, Documenti, Desktop)
+percorso = os.path.expanduser("~")
+
+cosa_cerchi = input("🔍 Cosa vuoi cercare? (es: compito, screenshot, vacanza): ").lower()
+
+print(f"\n🕵️ Il detective è partito alla ricerca di '{cosa_cerchi}'...\n")
+
+# --- IL GIRO DELLE CARTELLE ---
+for cartella, sottocartelle, files in os.walk(percorso):
+    for nome_file in files:
+        nome_minuscolo = nome_file.lower()
+        
+        # Controlliamo se il nome contiene la parola o se è un tipo di file che vogliamo
+        if cosa_cerchi in nome_minuscolo:
+            
+            # Etichette colorate per capire cos'è
+            tipo = "📄 DOCUMENTO" if nome_minuscolo.endswith(".pdf") else "🖼️  FOTO/SCREENSHOT"
+            
+            print(f"{tipo}: {nome_file}")
+            print(f"📍 Dove: {cartella}\n")
+
+print("🏁 Ricerca finita!")

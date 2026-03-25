@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#6d28d9" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Parcheggio" />
+    <meta name="description" content="Parcheggio, promemoria con notifica, dettatura e condivisione." />
+    <title>Dove l’ho messa?</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="icon" href="icons/app-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="bg-blobs" aria-hidden="true"></div>
+
+    <div class="app">
+      <header class="hero">
+        <p class="hero-kicker">Una app per la giornata</p>
+        <h1 class="hero-title">Dove l’ho messa?</h1>
+        <p class="hero-sub">Parcheggio · promemoria · voce · condividi</p>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="Sezioni">
+        <button type="button" class="tab is-active" role="tab" aria-selected="true" data-tab="park">Parcheggio</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="memo">Promemoria</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="voice">Parla &amp; scrivi</button>
+      </nav>
+
+      <!-- Parcheggio -->
+      <section id="panel-park" class="panel is-active" role="tabpanel">
+        <div class="card card-glow">
+          <h2 class="card-title">Ultimo parcheggio</h2>
+          <div id="parkDisplay" class="park-display">
+            <p class="park-empty">Salva piano, posto o un promemoria visivo: poi condividilo in un tap.</p>
+          </div>
+          <div class="field">
+            <label for="parkZone">Zona / indirizzo</label>
+            <input id="parkZone" type="text" placeholder="Es. Via Roma, parcheggio coperto…" autocomplete="off" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="parkLevel">Piano / livello</label>
+              <input id="parkLevel" type="text" placeholder="-1, 3, tetto…" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="parkSpot">Posto / colonna</label>
+              <input id="parkSpot" type="text" placeholder="A12, vicino scale…" autocomplete="off" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="parkNote">Note</label>
+            <textarea id="parkNote" rows="2" placeholder="Colore pilastro, foto mentale…"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-mic" id="parkMic" title="Dettatura" aria-label="Dettatura voce nel campo note">
+              <span class="mic-ico" aria-hidden="true"></span>
+              Dettatura
+            </button>
+            <button type="button" class="btn btn-primary" id="parkSave">Salva parcheggio</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="parkShare">Condividi</button>
+            <button type="button" class="btn btn-ghost" id="parkSpeak">Leggi ad alta voce</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Promemoria -->
+      <section id="panel-memo" class="panel" role="tabpanel" hidden>
+        <div class="card card-glow card-memo">
+          <h2 class="card-title">Promemoria</h2>
+          <p class="hint" id="notifHint">
+            Attiva le notifiche del browser per un avviso anche con altre app aperte (serve HTTPS o localhost).
+          </p>
+          <button type="button" class="btn btn-notif" id="btnNotif">Attiva notifiche</button>
+
+          <div class="field">
+            <label for="memoTitle">Cosa ricordare</label>
+            <input id="memoTitle" type="text" placeholder="Es. Pagare il parchimetro…" autocomplete="off" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="memoDate">Data</label>
+              <input id="memoDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="memoTime">Ora</label>
+              <input id="memoTime" type="time" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-mic" id="memoMic" aria-label="Dettatura titolo promemoria">
+              <span class="mic-ico" aria-hidden="true"></span>
+              Dettatura
+            </button>
+            <button type="button" class="btn btn-primary" id="memoAdd">Aggiungi</button>
+          </div>
+          <ul id="memoList" class="memo-list"></ul>
+        </div>
+      </section>
+
+      <!-- Voce -->
+      <section id="panel-voice" class="panel" role="tabpanel" hidden>
+        <div class="card card-glow card-voice">
+          <h2 class="card-title">Parla &amp; scrivi</h2>
+          <p class="hint">Dettatura (microfono) e lettura (sintesi vocale). Funziona meglio in Chrome / Safari recenti.</p>
+          <div class="field">
+            <label for="voiceText">Testo</label>
+            <textarea id="voiceText" rows="6" placeholder="Scrivi qui, oppure usa Dettatura…"></textarea>
+          </div>
+          <div class="btn-row wrap">
+            <button type="button" class="btn btn-mic" id="voiceMic" aria-label="Inizia dettatura">
+              <span class="mic-ico" aria-hidden="true"></span>
+              Dettatura
+            </button>
+            <button type="button" class="btn btn-secondary" id="voiceSpeak">Leggi</button>
+            <button type="button" class="btn btn-ghost" id="voiceCopy">Copia</button>
+            <button type="button" class="btn btn-primary" id="voiceShare">Condividi</button>
+          </div>
+        </div>
+      </section>
+
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+      <footer class="foot">
+        <small>I dati restano sul dispositivo (memoria locale).</small>
+      </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+    </script>
+  </body>
+</html>
