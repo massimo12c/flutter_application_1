@@ -133,78 +133,92 @@ class _HomeScreenState extends State<HomeScreen> {
         'lincoln': 'Abraham Lincoln',
       };
       
-      // Lista di varianti di ricerca da provare
-      List<String> searchVariants = [];
-      
-      // Se il topic è un alias, aggiungi il nome completo
+      // Determina il termine di ricerca
+      String searchTerm = topic;
       if (aliases.containsKey(topic.toLowerCase())) {
-        searchVariants.add(aliases[topic.toLowerCase()]!);
+        searchTerm = aliases[topic.toLowerCase()]!;
       }
       
-      // Aggiungi varianti del topic originale
-      searchVariants.add(topic);
-      searchVariants.add(topic[0].toUpperCase() + topic.substring(1));
-      searchVariants.add(topic.toUpperCase());
+      final url = 'https://it.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(searchTerm)}&prop=extracts&explaintext=true&exsectionformat=plain&format=json&redirects=1';
       
-      for (String searchTerm in searchVariants) {
-        try {
-          final response = await http.get(
-            Uri.parse('https://it.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(searchTerm)}&prop=extracts&explaintext=true&exsectionformat=plain&format=json&redirects=1'),
-          ).timeout(const Duration(seconds: 15));
+      debugPrint('🔍 Fetching: $url');
+      
+      final response = await http.get(Uri.parse(url)).timeout(
+        const Duration(seconds: 8),
+        onTimeout: () {
+          debugPrint('⏱️ Wikipedia timeout!');
+          throw TimeoutException('Wikipedia timeout');
+        },
+      );
 
-          if (response.statusCode == 200) {
-            final data = json.decode(response.body);
-            final pages = data['query']['pages'] as Map;
-            
-            for (var page in pages.values) {
-              if (!page.containsKey('missing') && page.containsKey('extract') && page['extract'] != null) {
-                String extract = page['extract'].toString().trim();
-                if (extract.isNotEmpty && extract.length > 50) {
-                  // Limita a 3000 caratteri
-                  if (extract.length > 3000) {
-                    extract = extract.substring(0, 3000) + '...';
-                  }
-                  return extract;
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        
+        if (data['query'] != null && data['query']['pages'] != null) {
+          final pages = data['query']['pages'] as Map;
+          
+          for (var page in pages.values) {
+            if (page is Map && !page.containsKey('missing') && page.containsKey('extract')) {
+              String extract = page['extract'].toString().trim();
+              if (extract.isNotEmpty && extract.length > 50) {
+                // Limita a 2000 caratteri
+                if (extract.length > 2000) {
+                  extract = extract.substring(0, 2000) + '...';
                 }
+                debugPrint('✅ Wikipedia trovato! Lunghezza: ${extract.length}');
+                return extract;
               }
             }
           }
-        } catch (e) {
-          debugPrint('Tentativo fallito per $searchTerm: $e');
-          continue;
         }
       }
+      
+      debugPrint('❌ Wikipedia: nessun risultato valido');
+      return '';
     } catch (e) {
-      debugPrint('Errore nel recupero riassunto da Wikipedia: $e');
+      debugPrint('🚨 Errore Wikipedia: $e');
+      return '';
     }
-    return '';
   }
 
   Future<void> _generateSummary() async {
     final topic = _controller.text.trim();
     if (topic.isEmpty) return;
 
+    debugPrint('🚀 Avvio ricerca per: $topic');
+
     setState(() {
       _loading = true;
       _currentTopic = topic;
+      _summary = '⏳ Caricamento riassunto...';
+      _imageUrl = '';
     });
 
-    // Recupera l'immagine da Wikipedia
-    final imageUrl = await _getImageUrl(topic);
+    try {
+      // Prova Wikipedia prima
+      debugPrint('📖 Tentativo Wikipedia...');
+      final result = await _getWikipediaSummary(topic);
+      
+      String finalSummary = result.isEmpty ? _generateLocalSummary(topic) : result;
+      
+      // Scarica immagine in parallelo (non blocca il testo)
+      _getImageUrl(topic).then((url) {
+        setState(() {
+          _imageUrl = url;
+        });
+      });
 
-    // Prova a ottenere Wikipedia
-    String result = await _getWikipediaSummary(topic);
-    
-    // Se Wikipedia fallisce, genera un riassunto generico locale
-    if (result.isEmpty) {
-      result = _generateLocalSummary(topic);
+      setState(() {
+        _summary = finalSummary;
+        _loading = false;
+      });
+    } catch (e) {
+      debugPrint('🚨 Errore in _generateSummary: $e');
+      setState(() {
+        _summary = _generateLocalSummary(topic);
+        _loading = false;
+      });
     }
-
-    setState(() {
-      _summary = result;
-      _imageUrl = imageUrl;
-      _loading = false;
-    });
   }
 
   String _generateLocalSummary(String topic) {
