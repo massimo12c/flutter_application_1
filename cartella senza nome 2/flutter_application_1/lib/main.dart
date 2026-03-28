@@ -58,17 +58,33 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<String> _getImageUrl(String topic) async {
     try {
-      final response = await http.get(
-        Uri.parse('https://en.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(topic)}&prop=pageimages&format=json&pithumbsize=400'),
+      // Prova prima con Unsplash API (pubblica e senza autenticazione)
+      final unsplashResponse = await http.get(
+        Uri.parse('https://api.unsplash.com/search/photos?query=${Uri.encodeComponent(topic)}&client_id=BDR0Kn6m434G92ZwkCsaJQ2b3F4Tz0KlmKvppSEGvtI&per_page=1'),
       ).timeout(const Duration(seconds: 5));
 
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
+      if (unsplashResponse.statusCode == 200) {
+        final data = json.decode(unsplashResponse.body);
+        if (data['results'] != null && data['results'].isNotEmpty) {
+          return data['results'][0]['urls']['regular'] ?? '';
+        }
+      }
+
+      // Se Unsplash non funziona, prova con Wikipedia
+      final wikiResponse = await http.get(
+        Uri.parse('https://en.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(topic)}&prop=pageimages&format=json&pithumbsize=500&redirects=1'),
+      ).timeout(const Duration(seconds: 5));
+
+      if (wikiResponse.statusCode == 200) {
+        final data = json.decode(wikiResponse.body);
         final pages = data['query']['pages'] as Map;
         
         for (var page in pages.values) {
-          if (page.containsKey('thumbnail')) {
-            return page['thumbnail']['source'] ?? '';
+          if (page.containsKey('thumbnail') && page['thumbnail'] != null) {
+            final source = page['thumbnail']['source'];
+            if (source != null && source.toString().isNotEmpty) {
+              return source.toString();
+            }
           }
         }
       }
