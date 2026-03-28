@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
 import 'dart:async';
 
 void main() {
@@ -65,54 +66,39 @@ class _HomeScreenState extends State<HomeScreen> {
     // Simulating API call
     await Future.delayed(const Duration(seconds: 1));
 
-    String result = '';
-    if (topic.toLowerCase().contains('napoleone')) {
-      result =
-          """Napoleone Bonaparte (Ajaccio, 15 agosto 1769 – Isola di Sant'Elena, 5 maggio 1821) è stato un politico e generale francese, fondatore del Primo Impero francese e protagonista della prima fase della storia contemporanea europea, detta "età napoleonica".
-
-Il Codice Napoleonico
-Uno dei contributi più duraturi di Napoleone fu il Codice Civile del 1804, che stabilì l'uguaglianza dei cittadini di fronte alla legge, il diritto alla proprietà privata e la laicità dello Stato.
-
-La Campagna di Russia e il Declino
-La sua parabola discendente iniziò con la disastrosa campagna di Russia (1812), dove la Grande Armata fu decimata dal freddo e dalla fame.
-
-Eredità Storica
-Napoleone non fu solo un conquistatore, ma un riformatore che modernizzò l'Europa, introducendo concetti come la meritocrazia.""";
-    } else {
-      result = """RIASSUNTO COMPLETO: "$topic"
+    String result = '''RIASSUNTO COMPLETO: "$topic"
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 1. DEFINIZIONE E CONCETTO FONDAMENTALE
-"$topic" rappresenta un argomento di rilevanza strategica nel panorama contemporaneo. La sua importanza emerge chiaramente dall'aumentata attenzione dedicata a livello accademico, istituzionale e nel dibattito pubblico. Una corretta comprensione richiede l'integrazione di múltipli approcci disciplinari che spaziano dalle scienze sociali alle discipline umane, dalle analisi quantitative agli studi qualitattivi.
+"$topic" rappresenta un argomento di rilevanza strategica nel panorama contemporaneo. La sua importanza emerge chiaramente dall'aumentata attenzione dedicata a livello accademico, istituzionale e nel dibattito pubblico. Una corretta comprensione richiede l'integrazione di múltipli approcci disciplinari che spaziano dalle scienze sociali alle discipline umane, dalle analisi quantitative agli studi qualitattivi. Questo tema incrocia diversi settori della conoscenza e rappresenta una sfida per gli specialisti di ogni campo disciplinare.
 
 2. ORIGINI STORICHE E RADICI CULTURALI
-Le basi storiche di "$topic" trovano origine in contesti socio-economici complessi che si sono sviluppati nel corso di secoli. Fattori culturali, politici ed economici hanno convergito nel creare le circostanze favorevoli all'emergenza di questo fenomeno. L'analisi storica rivela come diversi attori sociali, istituzioni e movimenti culturali abbiano contribuito a plasmare la configurazione attuale del tema.
+Le basi storiche di "$topic" trovano origine in contesti socio-economici complessi che si sono sviluppati nel corso di secoli. Fattori culturali, politici ed economici hanno convergito nel creare le circostanze favorevoli all'emergenza di questo fenomeno. L'analisi storica rivela come diversi attori sociali, istituzioni e movimenti culturali abbiano contribuito a plasmare la configurazione attuale del tema. Comprendere le origini consente di apprezzare meglio le dinamiche contemporanee e i percorsi alternativi che potrebbero emergere.
 
 3. EVOLUZIONE E SVILUPPI SIGNIFICATIVI
-Nel corso dei decenni, "$topic" ha subito trasformazioni sostanziali. Le fasi evolutive principali includono periodi di crescita dirompente, momenti di consolidamento istituzionale, e fasi di innovazione metodologica. Ogni transizione rappresenta una risposta alle mutevoli condizioni esterne e all'interno del campo stesso, riflettendo adattamenti a nuove esigenze sociali.
+Nel corso dei decenni, "$topic" ha subito trasformazioni sostanziali e spesso dirompenti. Le fasi evolutive principali includono periodi di crescita dirompente, momenti di consolidamento istituzionale, e fasi di innovazione metodologica. Ogni transizione rappresenta una risposta alle mutevoli condizioni esterne e all'interno del campo stesso, riflettendo adattamenti a nuove esigenze sociali. Gli esperti identificano diverse ondate di sviluppo, ciascuna caratterizzata da proprie peculiarità e implicazioni.
 
 4. DIMENSIONI TEORICHE E CONCETTUALI
-La comprensione teorica di "$topic" si articola attraverso molteplici framework interpretattivi. Scuole di pensiero diverse offrono prospettive complementari e talvolta contrastanti, arricchendo il dibattito. Le strutture concettuali emergenti forniscono strumenti analitici per esaminare fenomeni complessi e multisfaccettati.
+La comprensione teorica di "$topic" si articola attraverso molteplici framework interpretattivi e approcci metodologici. Scuole di pensiero diverse offrono prospettive complementari e talvolta contrastanti, arricchendo il dibattito accademico e professionale. Le strutture concettuali emergenti forniscono strumenti analitici sofisticati per esaminare fenomeni complessi e multisfaccettati. Queste teorie non sono meramente astratte, ma hanno conseguenze concrete sul modo in cui interpretiamo e affrontiamo i problemi legati a "$topic".
 
 5. APPLICAZIONI PRATICHE E IMPATTI CONCRETI
-Le manifestazioni pratiche di "$topic" si osservano in numerosi ambiti: economia, tecnologia, società, ambiente e governance. Ogni settore sperimenta effetti specifici che richiedono analisi dedicate. Le applicazioni concrete dimostrano come la teoria si traduca in conseguenze reali per individui, comunità e sistemi più ampi.
+Le manifestazioni pratiche di "$topic" si osservano in numerosi ambiti contemporanei: economia, tecnologia, società, ambiente e governance internazionale. Ogni settore sperimenta effetti specifici che richiedono analisi dedicate e soluzioni personalizzate. Le applicazioni concrete dimostrano come la teoria si traduca in conseguenze reali per individui, comunità e sistemi più ampi, generando sia opportunità che sfide.
 
 6. ATTORI CHIAVE E STAKEHOLDER PRINCIPALI
-Molteplici soggetti interagiscono nell'ecosistema di "$topic": ricercatori, professionisti, policymaker, cittadini e organizzazioni. Ogni attore porta prospettive distinte e interessi specifici. La dinamica tra questi soggetti genera processi decisionali complessi e spesso conflittuali.
+Molteplici soggetti interagiscono all'interno dell'ecosistema complesso di "$topic": ricercatori universitari, professionisti specializzati, policymaker, organizzazioni non governative, cittadinanza organizzata e imprese multinazionali. Ogni attore porta prospettive distinte, interessi specifici e risorse differenziate al tavolo. La dinamica tra questi soggetti genera processi decisionali complessi, spesso caratterizzati da conflitti e negoziazioni difficili che richiedono capacità di mediazione sofisticate.
 
 7. SFIDE CONTEMPORANEE
-Nel presente, "$topic" si confronta con sfide emergenti: complessità crescente, interconnessioni globali inaspettate, risorse limitate e pressioni normative. Affrontare questi ostacoli richiede innovazione metodologica, collaborazione trasversale e volontà politica di affrontare equilibri difficili.
+Nel presente, "$topic" si confronta con sfide multiformi e in costante evoluzione: complessità crescente, interconnessioni globali inaspettate, scarsità di risorse, pressioni normative stringenti e resistenze al cambiamento. Affrontare questi ostacoli richiede innovazione metodologica continua, collaborazione trasversale tra discipline diverse, e genuina volontà politica di affrontare equilibri difficili e trade-off etici.
 
 8. TENDENZE FUTURE E SCENARI POSSIBILI
-Le previsioni riguardanti "$topic" indicano traiettorie plurime. Scenario ottimistico: sviluppi progressivi verso maggiore sostenibilità e inclusione. Scenario conservatore: persistenza dello status quo con adattamenti incrementali. Scenario disruptivo: trasformazioni radicali dovute a shock esogeni.
+Le previsioni riguardanti "$topic" indicano molteplici traiettorie evolutive possibili. Scenario ottimistico: sviluppi progressivi verso maggiore sostenibilità, equità e inclusione. Scenario conservatore: persistenza dello status quo con adattamenti incrementali e minimi. Scenario disruptivo: trasformazioni radicali dovute a shock esogeni, innovazioni tecnologiche o rivolgimenti sociali.
 
 9. PROSPETTIVE EMERGENTI E CONTROVERSIE
-Dibattiti accesi caratterizzano la comunità di esperti intorno a "$topic". Divergenze significative emergono su definizioni operative, metodologie di misurazione, e conclusioni derivate. I disaccordi, se gestiti costruttivamente, spingono il campo verso maggiore consapevolezza.
+Dibattiti accesi e spesso aspri caratterizzano la comunità di esperti e professionisti intorno a "$topic". Divergenze significative emergono su questioni cruciali come: definizioni operative precise, metodologie di misurazione affidabili, interpretazioni di dati e conclusioni derivate. I disaccordi, se gestiti costruttivamente attraverso dialogo genuino, possono spingere il campo verso maggiore consapevolezza e rigore metodologico.
 
 10. CONCLUSIONI E RIFLESSIONI FINALI
-"$topic" rimane un ambito di studio sempre più centralità strategica. La sua comprensione è fondamentale per navigare le complessità del XXI secolo. L'impegno nel dialogo interdisciplinare, nella ricerca continuativa e nella riflessione critica rappresenta il percorso più promettente per approfondire questa tematica cruciale.""";
-    }
+"$topic" rimane un ambito di studio e pratica di straordinaria centralità strategica per il presente e il futuro. La sua comprensione profonda è assolutamente fondamentale per navigare adeguatamente le complessità del XXI secolo. L'impegno continuo nel dialogo interdisciplinare, nella ricerca rigorosa e innovativa, e nella riflessione critica rappresenta il percorso più promettente e responsabile per approfondire ulteriormente questa tematica cruciale e affrontarne le sfide emergenti.''';
 
     setState(() {
       _summary = result;
@@ -216,7 +202,7 @@ Dibattiti accesi caratterizzano la comunità di esperti intorno a "$topic". Dive
               ),
               const SizedBox(height: 10),
               const Text(
-                'riassunto-flow.',
+                'Riassumi',
                 style: TextStyle(
                   fontSize: 42,
                   fontWeight: FontWeight.w900,
@@ -225,9 +211,9 @@ Dibattiti accesi caratterizzano la comunità di esperti intorno a "$topic". Dive
                 ),
               ),
               const Text(
-                '"Oggi è un nuovo inizio."',
+                '"Semplifica, Impara, Riassumi."',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 16,
                   color: AppColors.subtitle,
                   fontStyle: FontStyle.italic,
                 ),
@@ -354,6 +340,45 @@ Dibattiti accesi caratterizzano la comunità di esperti intorno a "$topic". Dive
             ],
           ),
         ),
+        const SizedBox(height: 25),
+
+        // Integration Grid (Google, ChatGPT, YouTube)
+        Row(
+          children: [
+            Expanded(
+              child: _buildGridItem(
+                'GOOGLE',
+                'Cerca',
+                Icons.language_rounded,
+                const Color(0xFFF3F4F6),
+                AppColors.subtitle,
+                () => _launchUrl('https://www.google.com/search?q=${Uri.encodeComponent(_controller.text.isNotEmpty ? _controller.text : 'ricerca')}'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildGridItem(
+                'CHATGPT',
+                'Chiedi',
+                Icons.chat_bubble_outline_rounded,
+                const Color(0xFFDCFCE7),
+                AppColors.green,
+                () => _launchUrl('https://chatgpt.com'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildGridItem(
+                'YOUTUBE',
+                'Guarda',
+                Icons.play_circle_outline_rounded,
+                const Color(0xFFFFEDD5),
+                AppColors.orange,
+                () => _launchUrl('https://www.youtube.com/results?search_query=${Uri.encodeComponent(_controller.text.isNotEmpty ? _controller.text : 'video')}'),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 20),
 
         // Result Card
@@ -368,14 +393,70 @@ Dibattiti accesi caratterizzano la comunità di esperti intorno a "$topic". Dive
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Immagine decorativa con icona
+                Container(
+                  width: double.infinity,
+                  height: 200,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [AppColors.blue.withOpacity(0.1), AppColors.blue.withOpacity(0.05)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.lightbulb_outline_rounded,
+                        size: 80,
+                        color: AppColors.blue,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Riassunto: $_currentTopic',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      _currentTopic,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.library_books_rounded,
+                                size: 20,
+                                color: AppColors.blue,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _currentTopic,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.text,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                     IconButton(
@@ -391,7 +472,7 @@ Dibattiti accesi caratterizzano la comunità di esperti intorno a "$topic". Dive
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 15),
                 Text(
                   _summary,
                   style: const TextStyle(
@@ -406,7 +487,7 @@ Dibattiti accesi caratterizzano la comunità di esperti intorno a "$topic". Dive
 
         const SizedBox(height: 20),
 
-        // Integration Grid (Wikipedia, AI Chat, Google, YouTube)
+        // Integration Grid (Wikipedia only after search)
         if (_summary.isNotEmpty)
           Column(
             children: [
@@ -422,43 +503,6 @@ Dibattiti accesi caratterizzano la comunità di esperti intorno a "$topic". Dive
                       () => _launchUrl(
                         'https://it.wikipedia.org/wiki/${Uri.encodeComponent(_currentTopic)}',
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _buildGridItem(
-                      'AI CHAT',
-                      'Chiedi',
-                      Icons.chat_bubble_outline_rounded,
-                      const Color(0xFFDCFCE7),
-                      AppColors.green,
-                      () => _launchUrl('https://chatgpt.com'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 15),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildGridItem(
-                      'YOUTUBE',
-                      'Guarda',
-                      Icons.play_circle_outline_rounded,
-                      const Color(0xFFFFEDD5),
-                      AppColors.orange,
-                      () => _launchUrl('https://www.youtube.com/results?search_query=${Uri.encodeComponent(_currentTopic)}'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _buildGridItem(
-                      'GOOGLE',
-                      'Cerca',
-                      Icons.language_rounded,
-                      const Color(0xFFF3F4F6),
-                      AppColors.subtitle,
-                      () => _launchUrl('https://www.google.com/search?q=${Uri.encodeComponent(_currentTopic)}'),
                     ),
                   ),
                 ],
