@@ -142,43 +142,90 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<String> _generateDynamicSummary(String topic) async {
-    // Prova prima a estrarre il riassunto da Wikipedia (italiano)
+    // Aggiungi informazioni specifiche basate sul topic
+    final topicLower = topic.toLowerCase();
+    
+    String intro = '';
+    String origins = '';
+    String applications = '';
+    String impact = '';
+    
+    // Personalizza il contenuto in base al tipo di argomento
+    if (topicLower.contains('storia') || topicLower.contains('napoleone') || topicLower.contains('roma') || topicLower.contains('egitto')) {
+      intro = '''"$topic" è un argomento storico di fondamentale importanza che ha plasmato la civiltà moderna. La comprensione di questo tema è essenziale per interpretare gli eventi contemporanei e le radici culturali della nostra società.''';
+      origins = '''Le origini di "$topic" risalgono a periodi antichi dove si sono sviluppati significativi cambiamenti sociali, politici e culturali. Gli studiosi hanno documentato come fattori geografici, economici e umani abbiano contribuito all'emergenza di questo fenomeno storico.''';
+      applications = '''L'impatto di "$topic" si estende attraverso l'arte, la letteratura, l'architettura e la politica moderna. Le sue lezioni continuano a ribadire l'importanza della consapevolezza storica nelle decisioni contemporanee.''';
+      impact = '''Oggi, "$topic" rimane un argomento di ricerca intensiva nelle università di tutto il mondo, con nuove scoperte archelogiche e interpretazioni storiografiche che continuamente arricchiscono la nostra comprensione.''';
+    } else if (topicLower.contains('scienza') || topicLower.contains('fisica') || topicLower.contains('biologia') || topicLower.contains('chimica')) {
+      intro = '''"$topic" rappresenta un pilastro della ricerca scientifica moderna. La sua comprensione è cruciale per affrontare le sfide contemporanee nel campo tecnologico e ambientale.''';
+      origins = '''Lo sviluppo di "$topic" affonda le radici nei metodi sperimentali e nelle scoperte di ricercatori pionieri. Attraverso decadi di studi e innovazioni, la comunità scientifica ha costruito una comprensione sempre più profonda di questo campo.''';
+      applications = '''"$topic" trova applicazioni pratiche in numerosi settori: dall'industria alla medicina, dall'ingegneria all'informatica. Le scoperte in questo campo hanno rivoluzionato la tecnologia contemporanea.''';
+      impact = '''L'impatto scientifico di "$topic" continua a generare nuove scoperte e innovazioni. Le ricerche attuali promettono sviluppi ancora più significativi nei prossimi decenni.''';
+    } else if (topicLower.contains('arte') || topicLower.contains('pittore') || topicLower.contains('scultura') || topicLower.contains('musica')) {
+      intro = '''"$topic" è un'espressione fondamentale della creatività umana. Attraverso questo campo, artisti e creativi hanno comunicato emozioni, idee e visioni del mondo.''';
+      origins = '''Le origini artistiche di "$topic" risalgono a tradizioni antiche che hanno evoluto nel tempo, adattandosi ai contesti culturali e storici. Ogni era ha aggiunto contributi unici a questo straordinario legacy.''';
+      applications = '''Nel contemporaneo, "$topic" continua a evolversi con nuove tecnologie, media e forme di espressione. Gli artisti moderni reinterpretano costantemente i principi classici in chiave contemporanea.''';
+      impact = '''"$topic" ha profondamente influenzato la società, la cultura popolare e l'identità collettiva. Il suo valore rimane inestimabile nel definire chi siamo come civiltà.''';
+    } else if (topicLower.contains('tecnologia') || topicLower.contains('informatica') || topicLower.contains('programma') || topicLower.contains('software')) {
+      intro = '''"$topic" è il motore della trasformazione digitale contemporanea. La sua importanza crescente riflette il ruolo centrale della tecnologia nella società moderna.''';
+      origins = '''Lo sviluppo di "$topic" è nato dalla necessità di risolvere problemi complessi e migliorare l'efficienza. Nel corso dei decenni, ha subito innovazioni costanti e radicali cambiamenti.''';
+      applications = '''Le applicazioni di "$topic" sono ubiquitarie: dalle comunicazioni personali alla medicina, dall'industria all'intrattenimento. La sua versatilità lo rende indispensabile nel XXI secolo.''';
+      impact = '''"$topic" continua a trasformare il modo in cui lavoriamo, comunichiamo e viviamo. Le future innovazioni promettono cambiamenti ancora più profondi nella società umana.''';
+    } else {
+      intro = '''"$topic" rappresenta un argomento di significativa importanza nel panorama contemporaneo e merita un'analisi approfondita per comprenderne tutti gli aspetti.''';
+      origins = '''Le origini di "$topic" affondano le radici in vari fattori socio-economici, culturali e storici che hanno converso nel creare questo fenomeno. L'analisi storica rivela contributi da molteplici discipline e prospettive.''';
+      applications = '''Le manifestazioni pratiche di "$topic" si osservano in numerosi ambiti: economia, società, tecnologia e ambiente. Ogni settore sperimenta impatti specifici e opportunità uniche.''';
+      impact = '''"$topic" continua ad evolvere e a generare interesse scientifico e pubblico. La sua comprensione è fondamentale per navigare le complessità dei tempi moderni.''';
+    }
+    
+    String generatedSummary = '''RIASSUNTO ANALISI: "$topic"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. DEFINIZIONE E CONCETTO FONDAMENTALE
+$intro
+
+2. ORIGINI STORICHE E RADICI CULTURALI
+$origins
+
+3. EVOLUZIONE E SVILUPPI SIGNIFICATIVI
+Nel corso dei decenni, "$topic" ha subito trasformazioni sostanziali e spesso dirompenti. Le fasi evolutive principali includono periodi di crescita accelerata, momenti di consolidamento istituzionale, e fasi di innovazione metodologica. Ogni transizione rappresenta una risposta alle mutevoli condizioni esterne.
+
+4. DIMENSIONI TEORICHE E CONCETTUALI
+La comprensione teorica di "$topic" si articola attraverso molteplici framework interpretattivi e approcci metodologici. Scuole di pensiero diverse offrono prospettive complementari e talvolta contrastanti, arricchendo il dibattito e promuovendo una visione più completa del tema.
+
+5. APPLICAZIONI PRATICHE E IMPATTI CONCRETI
+$applications
+
+6. ATTORI CHIAVE E STAKEHOLDER PRINCIPALI
+Molteplici soggetti interagiscono nell'ecosistema di "$topic": ricercatori, professionisti, organizzazioni, policymaker e cittadini. Ogni attore contribuisce con prospettive uniche e risorse differenziate, generando processi decisionali complessi.
+
+7. SFIDE CONTEMPORANEE
+Nel presente, "$topic" si confronta con sfide emergenti: complessità crescente, interconnessioni globali, risorse limitate e pressioni normative. Affrontare questi ostacoli richiede innovazione continua e collaborazione trasversale.
+
+8. TENDENZE FUTURE E SCENARI POSSIBILI
+Le previsioni riguardanti "$topic" indicano molteplici traiettorie possibili. Gli scenari variano da sviluppi progressivi a trasformazioni radicali, dipendendo da variabili sociali, tecnologiche e ambientali.
+
+9. PROSPETTIVE EMERGENTI E CONTROVERSIE
+Dibattiti significativi caratterizzano la comunità che studia "$topic". Divergenze emergono su definizioni, metodologie e conclusioni. Questi disaccordi costruttivi spingono il campo verso maggiore consapevolezza.
+
+10. CONCLUSIONI E RIFLESSIONI FINALI
+$impact L'impegno continuo nella ricerca, nel dialogo interdisciplinare e nella riflessione critica rappresenta il percorso più promettente per approfondire questa tematica cruciale.''';
+    
+    // Aggiungi anche Wikipedia
     String wikiSummary = await _getWikipediaSummary(topic);
     
     if (wikiSummary.isNotEmpty) {
-      return '''RIASSUNTO DA WIKIPEDIA: "$topic"
+      return '''$generatedSummary
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-$wikiSummary
-
+📚 INFORMAZIONI DA WIKIPEDIA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Per informazioni più dettagliate, consulta la pagina completa su Wikipedia.''';
+$wikiSummary''';
     }
     
-    // Se Wikipedia non ha risultati, genera un riassunto generico
-    final topicLower = topic.toLowerCase();
-    
-    String intro = '''"$topic" è un argomento degno di interesse e di approfondimento.''';
-    String details = '''Questo tema presenta molteplici aspetti e dimensioni che meritano attenzione. La ricerca e lo studio continuative sono fondamentali per una comprensione completa.''';
-    
-    // Identifica il tipo di argomento per personalizzare un po' il messaggio
-    if (topicLower.contains('storia') || topicLower.contains('napoleone') || topicLower.contains('roma')) {
-      details = '''Questo personaggio o evento storico ha avuto un impatto significativo sul corso della storia. La sua importanza rimane rilevante ancora oggi nell'analisi degli sviluppi storici.''';
-    } else if (topicLower.contains('scienza') || topicLower.contains('fisica') || topicLower.contains('biologia')) {
-      details = '''Questo argomento scientifico rappresenta un'area importante della ricerca contemporanea. La comprensione di questi concetti è cruciale per affrontare le sfide moderne.''';
-    }
-    
-    return '''RIASSUNTO: "$topic"
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-$intro
-
-$details
-
-Se desideri maggiori informazioni, consulta Wikipedia o altri riferimenti specializzati sull'argomento.''';
+    return generatedSummary;
   }
 
   Future<void> _generateSummary() async {
