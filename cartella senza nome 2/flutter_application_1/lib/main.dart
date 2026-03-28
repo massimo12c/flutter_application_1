@@ -208,30 +208,91 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String _generateLocalSummary(String topic) {
-    String intro = '''"$topic" è un argomento di interesse generale che merita approfondimento.''';
-    String content = '''Questo tema rappresenta un aspetto importante della nostra cultura e conoscenza contemporanea.
+    final topicLower = topic.toLowerCase();
+    
+    // Personalizza il contenuto in base alle parole chiave del topic
+    String content = '';
+    
+    if (topicLower.contains('storia') || topicLower.contains('guerra') || topicLower.contains('epoca') || topicLower.contains('antico')) {
+      content = '''$topic è un importante evento o periodo storico che ha plasmato il corso della civiltà.
 
-La comprensione di "$topic" richiede uno sguardo multidisciplinare che considera:
+Contesto Storico:
+Durante questo periodo, si verificarono cambiamenti significativi che influenzarono la società, la politica e la cultura. Le cause e le conseguenze di $topic rimangono oggetto di studio approfondito.
 
-• Contesto Storico: Come "$topic" si è evoluto nel tempo
-• Rilevanza Contemporanea: L'importanza attuale di questo argomento  
-• Applicazioni Pratiche: Come "$topic" influenza la vita quotidiana
-• Prospettive Future: Sviluppi e tendenze previste
+Importanza Contemporanea:
+La comprensione di $topic è essenziale per interpretare gli eventi moderni e le strutture sociali attuali.
 
-Consigliamo di approfondire utilizzando le seguenti risorse:
-✓ Consulta Wikipedia dal pulsante in basso
-✓ Ricerca su Google per informazioni aggiornate
-✓ Guarda video su YouTube per spiegazioni visive
+Eredità e Impatto:
+L'influenza di $topic persiste ancora oggi, influenzando le istituzioni, le tradizioni e la mentalità collettiva.''';
+    } else if (topicLower.contains('scienza') || topicLower.contains('fisica') || topicLower.contains('biologia') || topicLower.contains('chimica') || topicLower.contains('ricerca')) {
+      content = '''$topic è un campo scientifico di grande importanza per la comprensione del nostro mondo.
 
-Continua ad esplorare e ampliare le tue conoscenze!''';
+Principi Fondamentali:
+$topic si basa su principi fondamentali che sono stati sviluppati e verificati attraverso il metodo scientifico nel corso di decenni di ricerca.
 
-    return '''RIASSUNTO: "$topic"
+Applicazioni Pratiche:
+Le scoperte in questo campo hanno portato a innovazioni significative che impattano la tecnologia, la medicina e la qualità della vita.
+
+Ricerca Contemporanea:
+Gli scienziati continuano a fare nuove scoperte in $topic, promettendo sviluppi ancora più rivoluzionari nei prossimi anni.''';
+    } else if (topicLower.contains('arte') || topicLower.contains('musica') || topicLower.contains('dipinto') || topicLower.contains('scultura') || topicLower.contains('cultura')) {
+      content = '''$topic è un'espressione importante della creatività e della cultura umana.
+
+Origine e Evoluzione:
+$topic ha radici profonde nella tradizione culturale e ha continuato a evolversi nel tempo, adattandosi ai gusti e alle esigenze di ogni epoca.
+
+Significato Culturale:
+Rappresenta i valori, le emozioni e le visioni del mondo di coloro che lo hanno creato e continua a ispirare nuove generazioni di artisti e appassionati.
+
+Rilevanza Attuale:
+Nel contesto contemporaneo, $topic rimane una forma di espressione potente che comunica significati profondi e unisce le persone.''';
+    } else if (topicLower.contains('tecnologia') || topicLower.contains('computer') || topicLower.contains('software') || topicLower.contains('digitale') || topicLower.contains('internet')) {
+      content = '''$topic è una tecnologia o concetto fondamentale nel nostro mondo sempre più digitale.
+
+Sviluppo Tecnologico:
+$topic è il risultato di anni di ricerca e sviluppo da parte di ingegneri e innovatori. La sua evoluzione riflette le necessità in continuo cambiamento della società moderna.
+
+Impatto sulla Società:
+La diffusione di $topic ha trasformato il modo in cui lavoriamo, comunichiamo e viviamo. Le sue applicazioni si estendono in molteplici settori.
+
+Futuro della Tecnologia:
+$topic continua a evolversi con promettenti sviluppi che suggeriranno ulteriori trasformazioni nella nostra vita quotidiana e professionale.''';
+    } else if (topicLower.contains('persona') || topicLower.contains('poeta') || topicLower.contains('artista') || topicLower.contains('scienziato') || topicLower.contains('scrittore')) {
+      content = '''$topic è una figura significativa che ha lasciato un'impronta duratura nel loro campo.
+
+Chi Era:
+$topic ha vissuto in un periodo storico particolare che ha influenzato il suo lavoro e le sue realizzazioni. Il contesto del suo tempo è fondamentale per comprendere il suo contributo.
+
+Contributi Principali:
+Attraverso il suo lavoro, $topic ha apportato innovazioni e prospettive che hanno influenzato il corso del pensiero e della pratica nel suo ambito.
+
+Eredità Duratura:
+L'impatto di $topic prosegue oltre la sua vita, continuando a ispirare e influenzare persone in tutto il mondo.''';
+    } else {
+      content = '''$topic è un argomento affascinante che merita approfondimento e studio.
+
+Caratteristiche Principali:
+$topic presenta molteplici dimensioni e aspetti che lo rendono complesso e interessante dal punto di vista accademico e pratico.
+
+Contesto e Rilevanza:
+Nel panorama contemporaneo, $topic rimane pertinente e influente, con implicazioni che si estendono in vari ambiti della società.
+
+Approfondimento Consigliato:
+Per comprendere appieno $topic, è consigliabile consultare fonti autorevoli come Wikipedia, articoli scientifici e altre risorse specializzate.''';
+    }
+    
+    return '''RIASSUNTO: $topic
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-$intro
+$content
 
-$content''';
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 Per informazioni più dettagliate:
+• Usa il pulsante Wikipedia in basso
+• Ricerca su Google
+• Guarda video su YouTube''';
   }
 
   void _saveSummary() {
