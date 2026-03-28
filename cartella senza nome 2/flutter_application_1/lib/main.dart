@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 void main() {
   runApp(const MyApp());
@@ -64,24 +66,73 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _loading = true;
       _currentTopic = topic;
-      _summary = '⏳ Generando riassunto...';
+      _summary = '⏳ Caricamento da Wikipedia...';
     });
 
     try {
-      // Genera riassunto intelligente
-      final summary = _generateLocalSummary(topic);
-      debugPrint('✅ Riassunto generato! Lunghezza: ${summary.length}');
+      // Prova prima con Wikipedia
+      debugPrint('📖 Tentativo Wikipedia...');
+      String result = await _getWikipediaSummary(topic);
+      
+      // Se Wikipedia fallisce, usa riassunto locale intelligente
+      if (result.isEmpty) {
+        debugPrint('📝 Wikipedia non ha risposto, uso riassunto locale...');
+        result = _generateLocalSummary(topic);
+      }
+      
+      debugPrint('✅ Riassunto completato! Lunghezza: ${result.length}');
 
       setState(() {
-        _summary = summary;
+        _summary = result;
         _loading = false;
       });
     } catch (e) {
       debugPrint('❌ Errore: $e');
       setState(() {
-        _summary = 'Errore nella generazione del riassunto';
+        _summary = _generateLocalSummary(topic);
         _loading = false;
       });
+    }
+  }
+
+  Future<String> _getWikipediaSummary(String topic) async {
+    try {
+      final url = 'https://it.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(topic)}&prop=extracts&explaintext=true&exsectionformat=plain&format=json&redirects=1';
+      
+      debugPrint('🌐 Fetch: $url');
+      
+      final response = await http.get(Uri.parse(url)).timeout(
+        const Duration(seconds: 10),
+        onTimeout: () => throw Exception('Wikipedia timeout'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        
+        if (data['query'] != null && data['query']['pages'] != null) {
+          final pages = data['query']['pages'] as Map;
+          
+          for (var page in pages.values) {
+            if (page is Map && !page.containsKey('missing') && page.containsKey('extract')) {
+              String extract = page['extract'].toString().trim();
+              if (extract.isNotEmpty && extract.length > 50) {
+                // Limita a 2500 caratteri
+                if (extract.length > 2500) {
+                  extract = extract.substring(0, 2500) + '...';
+                }
+                debugPrint('✅ Wikipedia trovato! Lunghezza: ${extract.length}');
+                return extract;
+              }
+            }
+          }
+        }
+      }
+      
+      debugPrint('❌ Wikipedia: nessun risultato');
+      return '';
+    } catch (e) {
+      debugPrint('🚨 Errore Wikipedia: $e');
+      return '';
     }
   }
 
@@ -89,9 +140,92 @@ class _HomeScreenState extends State<HomeScreen> {
     final topicLower = topic.toLowerCase();
     debugPrint('📝 Generando riassunto per: "$topic" (lowercase: "$topicLower")');
     
-    // Personalizza il contenuto in base alle parole chiave del topic
-    String content = '';
+    // Database di riassunti specifici per termini conosciuti
+    final specificSummaries = {
+      'roma': '''RIASSUNTO: Roma
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Roma è la capitale dell'Italia e una delle città più importanti della storia mondiale, fondata secondo la leggenda nel 753 a.C.
+
+Stria e Importanza:
+Roma fu il cuore dell'Impero Romano, che dominò il Mediterraneo per secoli. La città ha plasmato la civiltà occidentale con la sua politica, diritto, architettura e cultura. I Romani costruirono infrastrutture straordinarie come acquedotti, strade e anfiteatri.
+
+Patrimonio Artistico:
+La città è ricca di monumenti storici: il Colosseo, il Foro Romano, il Pantheon e il Vaticano. Questi siti rappresentano straordinari capolavori dell'ingegneria e dell'arte antica. Roma è un museo a cielo aperto.
+
+Importanza Contemporanea:
+Oggi Roma rimane una metropoli vivace, centro della religione cattolica (Vaticano) e meta turistica mondiale. È simbolo della continuità storica e dell'eredità dell'Occidente.''',
+      
+      'leonardo da vinci': '''RIASSUNTO: Leonardo da Vinci
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Leonardo da Vinci (1452-1519) fu un genio rinascimentale italiano, maestro assoluto di arti, scienze e ingegneria.
+
+Il Poliedrico Maestro:
+Leonardo incarna l'ideale rinascimentale dell'uomo universale. Era contemporaneamente pittore, scultore, architetto, ingegnere, matematico, anatomista e inventore. Combinava curiosità scientifica con genio artistico in modo unico nella storia.
+
+Capolavori Artistici:
+Creò opere immortali come la Monna Lisa e L'Ultima Cena, che rivoluzionarono la pittura con prospettiva, luce e psicologia. I suoi studi anatomici furono rivoluzionari e influenzarono l'arte per secoli.
+
+Eredità Durevole:
+I disegni di Leonardo per macchine volanti, carri armati e strumenti idraulici erano secoli avanti ai suoi tempi. La sua curiosità instancabile e il metodo scientifico lo renderedero un precursore della scienza moderna. Rimane l'emblema del genio creativo umano.''',
+      
+      'intelligenza artificiale': '''RIASSUNTO: Intelligenza Artificiale
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+L'Intelligenza Artificiale (IA) è una branca dell'informatica che crea sistemi capaci di svolgere compiti che normalmente richiedono intelligenza umana.
+
+Tecnologie Core:
+L'IA moderna utilizza reti neurali profonde, machine learning e algoritmi sofisticati. Questi sistemi imparano dai dati, riconoscono pattern e prendono decisioni senza essere esplicitamente programmati per ogni situazione. Possono analizzare miliardi di dati istantaneamente.
+
+Applicazioni Pratiche:
+L'IA rivoluziona settori critici: medicina (diagnosi), trasporti (auto autonome), finanza (trading), linguaggio naturale (traduttori e chatbot). Assiste nella ricerca scientifica, nell'arte creativa e nella risoluzione di problemi complessi.
+
+Il Futuro:
+L'IA rappresenta la prossima rivoluzione industriale, promettendo enormi benefici ma pone anche sfide etiche e occupazionali. La ricerca continua verso l'IA generale, sistemi sempre più autonomi e intelligenti.''',
+      
+      'programmazione': '''RIASSUNTO: Programmazione
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+La programmazione è l'arte e scienza di scrivere istruzioni logiche che i computer eseguono per risolvere problemi e compiere compiti.
+
+Fondamenti Tecnici:
+I programmatori usano linguaggi di programmazione (Python, Java, C++, JavaScript) per tradurre idee in codice eseguibile. La programmazione richiede pensiero logico, problem-solving e comprensione degli algoritmi. È come insegnare al computer cosa fare passo dopo passo.
+
+Impatto sulla Società:
+La programmazione ha creato la rivoluzione digitale. Alimenta tutto: dai siti web alle app mobili, dai sistemi bancari alle reti sociali, dai videogiochi all'intelligenza artificiale. Senza programmatori, il mondo moderno non funzionerebbe.
+
+Opportunità Future:
+La programmazione è una delle carriere più richieste e ben pagate. Offre opportunità infinite di innovazione e creazione. Imparare a programmare significa acquisire il potere di trasformare il mondo.''',
+      
+      'rinascimento': '''RIASSUNTO: Rinascimento
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Il Rinascimento (XIV-XVI secolo) fu un movimento culturale straordinario che riscoprì l'arte e il pensiero classico, segnando il passaggio dal Medioevo alla modernità.
+
+Caratteristiche Fondamentali:
+Il Rinascimento celebrava l'umanità, l'arte, la scienza e la ragione. Artisti come Michelangelo, Leonardo e Botticelli crearono capolavori immortali. Filosofi riscoprirono i testi greci e romani, influenzando il pensiero futuro. L'invenzione della stampa diffuse le idee rapidamente.
+
+Innovazioni Rivoluzionarie:
+Questo periodo vide progressi straordinari in arte (prospettiva), scienza (osservazione), architettura (armonia) e letteratura. Una nuova visione dell'uomo come creatore e centro dell'universo rovesciò la visione medievale.
+
+Eredità Imperitura:
+Il Rinascimento gettò le basi della scienza moderna, dell'arte occidentale e della democrazia. Il suo spirito di curiosità, bellezza e ragione rimane l'ideale della civiltà occidentale.''',
+    };
     
+    // Controlla se c'è un riassunto specifico
+    if (specificSummaries.containsKey(topicLower)) {
+      debugPrint('✅ Riassunto specifico trovato per "$topicLower"!');
+      return specificSummaries[topicLower]!;
+    }
+    
+    // Se non è specifico, usa il sistema categoric    
+    String content = '';    
     if (topicLower.contains('storia') || topicLower.contains('guerra') || topicLower.contains('epoca') || topicLower.contains('antico')) {
       content = '''$topic è un importante evento o periodo storico che ha plasmato il corso della civiltà.
 
