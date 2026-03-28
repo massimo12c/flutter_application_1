@@ -147,49 +147,37 @@ class _HomeScreenState extends State<HomeScreen> {
       searchVariants.add(topic.toUpperCase());
       
       for (String searchTerm in searchVariants) {
-        final response = await http.get(
-          Uri.parse('https://it.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(searchTerm)}&prop=extracts&explaintext=true&exsectionformat=plain&format=json&redirects=1'),
-        ).timeout(const Duration(seconds: 8));
+        try {
+          final response = await http.get(
+            Uri.parse('https://it.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(searchTerm)}&prop=extracts&explaintext=true&exsectionformat=plain&format=json&redirects=1'),
+          ).timeout(const Duration(seconds: 15));
 
-        if (response.statusCode == 200) {
-          final data = json.decode(response.body);
-          final pages = data['query']['pages'] as Map;
-          
-          for (var page in pages.values) {
-            if (!page.containsKey('missing') && page.containsKey('extract') && page['extract'] != null) {
-              String extract = page['extract'].toString().trim();
-              if (extract.isNotEmpty && extract.length > 50) {
-                // Limita a 3000 caratteri
-                if (extract.length > 3000) {
-                  extract = extract.substring(0, 3000) + '...';
+          if (response.statusCode == 200) {
+            final data = json.decode(response.body);
+            final pages = data['query']['pages'] as Map;
+            
+            for (var page in pages.values) {
+              if (!page.containsKey('missing') && page.containsKey('extract') && page['extract'] != null) {
+                String extract = page['extract'].toString().trim();
+                if (extract.isNotEmpty && extract.length > 50) {
+                  // Limita a 3000 caratteri
+                  if (extract.length > 3000) {
+                    extract = extract.substring(0, 3000) + '...';
+                  }
+                  return extract;
                 }
-                return extract;
               }
             }
           }
+        } catch (e) {
+          debugPrint('Tentativo fallito per $searchTerm: $e');
+          continue;
         }
       }
     } catch (e) {
       debugPrint('Errore nel recupero riassunto da Wikipedia: $e');
     }
     return '';
-  }
-
-  Future<String> _generateDynamicSummary(String topic) async {
-    // Prendi il riassunto SOLAMENTE da Wikipedia
-    String wikiSummary = await _getWikipediaSummary(topic);
-    
-    if (wikiSummary.isNotEmpty) {
-      return wikiSummary;
-    }
-    
-    // Se Wikipedia non ha nulla, mostra un messaggio
-    return '''Purtroppo non è stato trovato un articolo su "$topic" in Wikipedia. 
-
-Prova a:
-• Verificare l'ortografia
-• Cercare con un nome più generale
-• Consultare direttamente Wikipedia dal pulsante in basso''';
   }
 
   Future<void> _generateSummary() async {
@@ -201,14 +189,23 @@ Prova a:
       _currentTopic = topic;
     });
 
-    // Simulating API call
-    await Future.delayed(const Duration(seconds: 1));
-
     // Recupera l'immagine da Wikipedia
     final imageUrl = await _getImageUrl(topic);
 
-    // Genera riassunto dinamico e pertinente all'argomento
-    String result = await _generateDynamicSummary(topic);
+    // Genera riassunto da Wikipedia con timeout più lungo
+    String result = await _getWikipediaSummary(topic);
+    
+    // Se Wikipedia fallisce, mostra un messaggio di fallback
+    if (result.isEmpty) {
+      result = '''Non è stato possibile recuperare i dati da Wikipedia in questo momento.
+
+Possibili cause:
+• Connessione internet lenta o assente
+• Wikipedia momentaneamente non disponibile
+• Articolo non trovato
+
+💡 Suggerimento: Utilizza il pulsante Wikipedia in basso per consultare direttamente Wikipedia.''';
+    }
 
     setState(() {
       _summary = result;
