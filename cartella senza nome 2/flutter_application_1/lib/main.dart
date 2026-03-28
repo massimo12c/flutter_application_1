@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:http/http.dart' as http;
-import 'dart:async';
-import 'dart:convert';
 
 void main() {
   runApp(const MyApp());
@@ -51,7 +48,6 @@ class _HomeScreenState extends State<HomeScreen> {
   String _summary = '';
   bool _loading = false;
   String _currentTopic = '';
-  String _imageUrl = '';
   final List<Map<String, String>> _history = [];
   bool _showHistory = false;
   String? _selectedHistoryTopic;
@@ -70,7 +66,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     setState(() {
       _summary = summary;
-      _imageUrl = '';
       _loading = false;
     });
   }
@@ -155,12 +150,7 @@ Per comprendere appieno $topic, è consigliabile consultare fonti autorevoli com
 
 $content
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-💡 Per informazioni più dettagliate:
-• Usa il pulsante Wikipedia in basso
-• Ricerca su Google
-• Guarda video su YouTube''';
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━''';
   }
 
   void _saveSummary() {
