@@ -116,17 +116,40 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<String> _getWikipediaSummary(String topic) async {
     try {
+      // Mappa di alias comuni per nomi famosi
+      final aliases = {
+        'dante': 'Dante Alighieri',
+        'einstein': 'Albert Einstein',
+        'shakespeare': 'William Shakespeare',
+        'leonardo': 'Leonardo da Vinci',
+        'michelangelo': 'Michelangelo',
+        'newton': 'Isaac Newton',
+        'darwin': 'Charles Darwin',
+        'tesla': 'Nikola Tesla',
+        'napoleon': 'Napoleone Bonaparte',
+        'churchill': 'Winston Churchill',
+        'gandhi': 'Mahatma Gandhi',
+        'mandela': 'Nelson Mandela',
+        'lincoln': 'Abraham Lincoln',
+      };
+      
       // Lista di varianti di ricerca da provare
-      List<String> searchVariants = [
-        topic, // Originale
-        topic[0].toUpperCase() + topic.substring(1), // Prima lettera maiuscola
-        topic.toUpperCase(), // Tutto maiuscolo
-      ];
+      List<String> searchVariants = [];
+      
+      // Se il topic è un alias, aggiungi il nome completo
+      if (aliases.containsKey(topic.toLowerCase())) {
+        searchVariants.add(aliases[topic.toLowerCase()]!);
+      }
+      
+      // Aggiungi varianti del topic originale
+      searchVariants.add(topic);
+      searchVariants.add(topic[0].toUpperCase() + topic.substring(1));
+      searchVariants.add(topic.toUpperCase());
       
       for (String searchTerm in searchVariants) {
         final response = await http.get(
           Uri.parse('https://it.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(searchTerm)}&prop=extracts&explaintext=true&exsectionformat=plain&format=json&redirects=1'),
-        ).timeout(const Duration(seconds: 5));
+        ).timeout(const Duration(seconds: 8));
 
         if (response.statusCode == 200) {
           final data = json.decode(response.body);
