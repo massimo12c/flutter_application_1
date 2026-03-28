@@ -116,22 +116,33 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<String> _getWikipediaSummary(String topic) async {
     try {
-      final response = await http.get(
-        Uri.parse('https://it.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(topic)}&prop=extracts&explaintext=true&exsectionformat=plain&format=json&redirects=1'),
-      ).timeout(const Duration(seconds: 5));
+      // Lista di varianti di ricerca da provare
+      List<String> searchVariants = [
+        topic, // Originale
+        topic[0].toUpperCase() + topic.substring(1), // Prima lettera maiuscola
+        topic.toUpperCase(), // Tutto maiuscolo
+      ];
+      
+      for (String searchTerm in searchVariants) {
+        final response = await http.get(
+          Uri.parse('https://it.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(searchTerm)}&prop=extracts&explaintext=true&exsectionformat=plain&format=json&redirects=1'),
+        ).timeout(const Duration(seconds: 5));
 
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        final pages = data['query']['pages'] as Map;
-        
-        for (var page in pages.values) {
-          if (page.containsKey('extract') && page['extract'] != null) {
-            String extract = page['extract'].toString();
-            // Limita a 2000 caratteri per una buona lunghezza ma non troppo
-            if (extract.length > 2000) {
-              extract = extract.substring(0, 2000) + '...';
+        if (response.statusCode == 200) {
+          final data = json.decode(response.body);
+          final pages = data['query']['pages'] as Map;
+          
+          for (var page in pages.values) {
+            if (!page.containsKey('missing') && page.containsKey('extract') && page['extract'] != null) {
+              String extract = page['extract'].toString().trim();
+              if (extract.isNotEmpty && extract.length > 50) {
+                // Limita a 3000 caratteri
+                if (extract.length > 3000) {
+                  extract = extract.substring(0, 3000) + '...';
+                }
+                return extract;
+              }
             }
-            return extract;
           }
         }
       }
