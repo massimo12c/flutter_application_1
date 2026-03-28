@@ -54,24 +54,40 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _generateSummary() async {
     final topic = _controller.text.trim();
-    if (topic.isEmpty) return;
+    debugPrint('🔍 Ricerca per: "$topic"');
+    
+    if (topic.isEmpty) {
+      debugPrint('❌ Campo vuoto!');
+      return;
+    }
 
     setState(() {
       _loading = true;
       _currentTopic = topic;
+      _summary = '⏳ Generando riassunto...';
     });
 
-    // Genera riassunto intelligente
-    final summary = _generateLocalSummary(topic);
+    try {
+      // Genera riassunto intelligente
+      final summary = _generateLocalSummary(topic);
+      debugPrint('✅ Riassunto generato! Lunghezza: ${summary.length}');
 
-    setState(() {
-      _summary = summary;
-      _loading = false;
-    });
+      setState(() {
+        _summary = summary;
+        _loading = false;
+      });
+    } catch (e) {
+      debugPrint('❌ Errore: $e');
+      setState(() {
+        _summary = 'Errore nella generazione del riassunto';
+        _loading = false;
+      });
+    }
   }
 
   String _generateLocalSummary(String topic) {
     final topicLower = topic.toLowerCase();
+    debugPrint('📝 Generando riassunto per: "$topic" (lowercase: "$topicLower")');
     
     // Personalizza il contenuto in base alle parole chiave del topic
     String content = '';
@@ -144,13 +160,16 @@ Approfondimento Consigliato:
 Per comprendere appieno $topic, è consigliabile consultare fonti autorevoli come Wikipedia, articoli scientifici e altre risorse specializzate.''';
     }
     
-    return '''RIASSUNTO: $topic
+    final result = '''RIASSUNTO: $topic
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 $content
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━''';
+    
+    debugPrint('📝 Riassunto completato! Lunghezza: ${result.length}');
+    return result;
   }
 
   void _saveSummary() {
@@ -349,38 +368,44 @@ $content
                         style: const TextStyle(fontSize: 18),
                       ),
                     ),
-                    GestureDetector(
-                      onTap: _loading ? null : _generateSummary,
-                      child: Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: AppColors.blue,
+                    SizedBox(
+                      width: 52,
+                      height: 52,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: _loading ? null : _generateSummary,
                           borderRadius: BorderRadius.circular(26),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.blue.withOpacity(0.3),
-                              blurRadius: 8,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: _loading
-                            ? const Center(
-                                child: SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  ),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.blue,
+                              borderRadius: BorderRadius.circular(26),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.blue.withOpacity(0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 4),
                                 ),
-                              )
-                            : const Icon(
-                                Icons.search,
-                                color: Colors.white,
-                                size: 28,
-                              ),
+                              ],
+                            ),
+                            child: _loading
+                                ? const Center(
+                                    child: SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.search,
+                                    color: Colors.white,
+                                    size: 28,
+                                  ),
+                          ),
+                        ),
                       ),
                     ),
                   ],
