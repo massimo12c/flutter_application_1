@@ -1,0 +1,794 @@
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'dart:async';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class AppColors {
+  static const background = Color(0xFFF3F4F6);
+  static const card = Color(0xFFFFFFFF);
+  static const text = Color(0xFF111827);
+  static const subtitle = Color(0xFF6B7280);
+  static const orange = Color(0xFFF97316);
+  static const blue = Color(0xFF3B82F6);
+  static const green = Color(0xFF10B981);
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'riassunto-flow',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        scaffoldBackgroundColor: AppColors.background,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.blue,
+          surface: AppColors.card,
+        ),
+      ),
+      home: const HomeScreen(),
+    );
+  }
+}
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final TextEditingController _controller = TextEditingController();
+  String _summary = '';
+  bool _loading = false;
+  String _currentTopic = '';
+  final List<Map<String, String>> _history = [];
+  bool _showHistory = false;
+  String? _selectedHistoryTopic;
+
+  Future<void> _generateSummary() async {
+    final topic = _controller.text.trim();
+    if (topic.isEmpty) return;
+
+    setState(() {
+      _loading = true;
+      _currentTopic = topic;
+    });
+
+    // Simulating API call
+    await Future.delayed(const Duration(seconds: 1));
+
+    String result = '';
+    if (topic.toLowerCase().contains('napoleone')) {
+      result =
+          """Napoleone Bonaparte (Ajaccio, 15 agosto 1769 – Isola di Sant'Elena, 5 maggio 1821) è stato un politico e generale francese, fondatore del Primo Impero francese e protagonista della prima fase della storia contemporanea europea, detta "età napoleonica".
+
+Il Codice Napoleonico
+Uno dei contributi più duraturi di Napoleone fu il Codice Civile del 1804, che stabilì l'uguaglianza dei cittadini di fronte alla legge, il diritto alla proprietà privata e la laicità dello Stato.
+
+La Campagna di Russia e il Declino
+La sua parabola discendente iniziò con la disastrosa campagna di Russia (1812), dove la Grande Armata fu decimata dal freddo e dalla fame.
+
+Eredità Storica
+Napoleone non fu solo un conquistatore, ma un riformatore che modernizzò l'Europa, introducendo concetti come la meritocrazia.""";
+    } else {
+      result = """RIASSUNTO COMPLETO: "$topic"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. DEFINIZIONE E CONCETTO FONDAMENTALE
+"$topic" rappresenta un argomento di rilevanza strategica nel panorama contemporaneo. La sua importanza emerge chiaramente dall'aumentata attenzione dedicata a livello accademico, istituzionale e nel dibattito pubblico. Una corretta comprensione richiede l'integrazione di múltipli approcci disciplinari che spaziano dalle scienze sociali alle discipline umane, dalle analisi quantitative agli studi qualitattivi.
+
+2. ORIGINI STORICHE E RADICI CULTURALI
+Le basi storiche di "$topic" trovano origine in contesti socio-economici complessi che si sono sviluppati nel corso di secoli. Fattori culturali, politici ed economici hanno convergito nel creare le circostanze favorevoli all'emergenza di questo fenomeno. L'analisi storica rivela come diversi attori sociali, istituzioni e movimenti culturali abbiano contribuito a plasmare la configurazione attuale del tema.
+
+3. EVOLUZIONE E SVILUPPI SIGNIFICATIVI
+Nel corso dei decenni, "$topic" ha subito trasformazioni sostanziali. Le fasi evolutive principali includono periodi di crescita dirompente, momenti di consolidamento istituzionale, e fasi di innovazione metodologica. Ogni transizione rappresenta una risposta alle mutevoli condizioni esterne e all'interno del campo stesso, riflettendo adattamenti a nuove esigenze sociali.
+
+4. DIMENSIONI TEORICHE E CONCETTUALI
+La comprensione teorica di "$topic" si articola attraverso molteplici framework interpretattivi. Scuole di pensiero diverse offrono prospettive complementari e talvolta contrastanti, arricchendo il dibattito. Le strutture concettuali emergenti forniscono strumenti analitici per esaminare fenomeni complessi e multisfaccettati.
+
+5. APPLICAZIONI PRATICHE E IMPATTI CONCRETI
+Le manifestazioni pratiche di "$topic" si osservano in numerosi ambiti: economia, tecnologia, società, ambiente e governance. Ogni settore sperimenta effetti specifici che richiedono analisi dedicate. Le applicazioni concrete dimostrano come la teoria si traduca in conseguenze reali per individui, comunità e sistemi più ampi.
+
+6. ATTORI CHIAVE E STAKEHOLDER PRINCIPALI
+Molteplici soggetti interagiscono nell'ecosistema di "$topic": ricercatori, professionisti, policymaker, cittadini e organizzazioni. Ogni attore porta prospettive distinte e interessi specifici. La dinamica tra questi soggetti genera processi decisionali complessi e spesso conflittuali.
+
+7. SFIDE CONTEMPORANEE
+Nel presente, "$topic" si confronta con sfide emergenti: complessità crescente, interconnessioni globali inaspettate, risorse limitate e pressioni normative. Affrontare questi ostacoli richiede innovazione metodologica, collaborazione trasversale e volontà politica di affrontare equilibri difficili.
+
+8. TENDENZE FUTURE E SCENARI POSSIBILI
+Le previsioni riguardanti "$topic" indicano traiettorie plurime. Scenario ottimistico: sviluppi progressivi verso maggiore sostenibilità e inclusione. Scenario conservatore: persistenza dello status quo con adattamenti incrementali. Scenario disruptivo: trasformazioni radicali dovute a shock esogeni.
+
+9. PROSPETTIVE EMERGENTI E CONTROVERSIE
+Dibattiti accesi caratterizzano la comunità di esperti intorno a "$topic". Divergenze significative emergono su definizioni operative, metodologie di misurazione, e conclusioni derivate. I disaccordi, se gestiti costruttivamente, spingono il campo verso maggiore consapevolezza.
+
+10. CONCLUSIONI E RIFLESSIONI FINALI
+"$topic" rimane un ambito di studio sempre più centralità strategica. La sua comprensione è fondamentale per navigare le complessità del XXI secolo. L'impegno nel dialogo interdisciplinare, nella ricerca continuativa e nella riflessione critica rappresenta il percorso più promettente per approfondire questa tematica cruciale.""";
+    }
+
+    setState(() {
+      _summary = result;
+      _loading = false;
+    });
+  }
+
+  void _saveSummary() {
+    if (_summary.isEmpty) return;
+    setState(() {
+      _history.insert(0, {
+        'topic': _currentTopic,
+        'content': _summary,
+        'date': DateTime.now().toString().split(' ')[0],
+      });
+      _summary = '';
+      _controller.clear();
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Riassunto salvato in cronologia!')),
+    );
+  }
+
+  Future<void> _launchUrl(String url) async {
+    if (!await launchUrl(Uri.parse(url))) {
+      throw Exception('Could not launch $url');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header con bottone cronologia
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.nightlight_round,
+                        color: AppColors.orange,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'BUONASERA',
+                        style: TextStyle(
+                          color: AppColors.orange,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.5,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_history.isNotEmpty)
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _showHistory = !_showHistory;
+                          _selectedHistoryTopic = null;
+                        });
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: _showHistory ? AppColors.blue : Colors.transparent,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: AppColors.blue,
+                            width: 2,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.history,
+                              color: _showHistory ? Colors.white : AppColors.blue,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              '${_history.length}',
+                              style: TextStyle(
+                                color: _showHistory ? Colors.white : AppColors.blue,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'riassunto-flow.',
+                style: TextStyle(
+                  fontSize: 42,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.text,
+                  height: 1.1,
+                ),
+              ),
+              const Text(
+                '"Oggi è un nuovo inizio."',
+                style: TextStyle(
+                  fontSize: 18,
+                  color: AppColors.subtitle,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+              const SizedBox(height: 40),
+
+              // Vista Cronologia o Vista Ricerca
+              if (_showHistory)
+                _buildHistoryView()
+              else
+                _buildSearchView(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSearchView() {
+    return Column(
+      children: [
+        // Search Card (Pillola e Tasto Circolare)
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(
+            vertical: 40,
+            horizontal: 25,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(45),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.03),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.add, color: AppColors.blue, size: 24),
+                      SizedBox(width: 12),
+                      Text(
+                        'Riassumi ora',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 30),
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF9FAFB),
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                ),
+                padding: const EdgeInsets.only(
+                  left: 25,
+                  right: 10,
+                  top: 5,
+                  bottom: 5,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _controller,
+                        decoration: const InputDecoration(
+                          hintText: 'Cosa vuoi riassumere?',
+                          border: InputBorder.none,
+                          hintStyle: TextStyle(color: AppColors.subtitle),
+                        ),
+                        style: const TextStyle(fontSize: 18),
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: _loading ? null : _generateSummary,
+                      child: Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: AppColors.blue,
+                          borderRadius: BorderRadius.circular(26),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.blue.withOpacity(0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: _loading
+                            ? const Center(
+                                child: SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              )
+                            : const Icon(
+                                Icons.search,
+                                color: Colors.white,
+                                size: 28,
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        // Result Card
+        if (_summary.isNotEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(25),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(40),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      _currentTopic,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: _saveSummary,
+                      icon: const Icon(Icons.save, color: Colors.white),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.green,
+                        padding: const EdgeInsets.all(10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  _summary,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.6,
+                    color: AppColors.text,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+        const SizedBox(height: 20),
+
+        // Integration Grid (Wikipedia, AI Chat, Google, YouTube)
+        if (_summary.isNotEmpty)
+          Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildGridItem(
+                      'WIKIPEDIA',
+                      'Approfondisci',
+                      Icons.menu_book_rounded,
+                      const Color(0xFFE0F2FE),
+                      AppColors.blue,
+                      () => _launchUrl(
+                        'https://it.wikipedia.org/wiki/${Uri.encodeComponent(_currentTopic)}',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _buildGridItem(
+                      'AI CHAT',
+                      'Chiedi',
+                      Icons.chat_bubble_outline_rounded,
+                      const Color(0xFFDCFCE7),
+                      AppColors.green,
+                      () => _launchUrl('https://chatgpt.com'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 15),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildGridItem(
+                      'YOUTUBE',
+                      'Guarda',
+                      Icons.play_circle_outline_rounded,
+                      const Color(0xFFFFEDD5),
+                      AppColors.orange,
+                      () => _launchUrl('https://www.youtube.com/results?search_query=${Uri.encodeComponent(_currentTopic)}'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _buildGridItem(
+                      'GOOGLE',
+                      'Cerca',
+                      Icons.language_rounded,
+                      const Color(0xFFF3F4F6),
+                      AppColors.subtitle,
+                      () => _launchUrl('https://www.google.com/search?q=${Uri.encodeComponent(_currentTopic)}'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+        const SizedBox(height: 40),
+
+        // Footer
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40),
+            child: Column(
+              children: [
+                const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.history,
+                      color: AppColors.subtitle,
+                      size: 14,
+                    ),
+                    SizedBox(width: 5),
+                    Text(
+                      '28 MARZO 2026',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.subtitle,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'CUSTODISCI IL TUO TEMPO, OGNI GIORNO.',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.subtitle,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHistoryView() {
+    if (_selectedHistoryTopic != null) {
+      final selected = _history.firstWhere(
+        (item) => item['topic'] == _selectedHistoryTopic,
+        orElse: () => {},
+      );
+      return Column(
+        children: [
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                _selectedHistoryTopic = null;
+              });
+            },
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.blue, width: 2),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.arrow_back, color: AppColors.blue),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Torna alla cronologia',
+                    style: const TextStyle(
+                      color: AppColors.blue,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(25),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(40),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          selected['topic'] ?? 'N/A',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'Salvato: ${selected['date']}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.subtitle,
+                          ),
+                        ),
+                      ],
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        _controller.text = selected['topic'] ?? '';
+                        setState(() {
+                          _showHistory = false;
+                          _selectedHistoryTopic = null;
+                        });
+                      },
+                      icon: const Icon(Icons.edit, color: Colors.white),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.blue,
+                        padding: const EdgeInsets.all(10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 15),
+                Text(
+                  selected['content'] ?? '',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.6,
+                    color: AppColors.text,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      children: [
+        const Text(
+          'Cronologia Riassunti',
+          style: TextStyle(
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+            color: AppColors.text,
+          ),
+        ),
+        const SizedBox(height: 30),
+        if (_history.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(40),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.folder_open_outlined,
+                  size: 64,
+                  color: AppColors.subtitle,
+                ),
+                const SizedBox(height: 15),
+                const Text(
+                  'Nessun riassunto salvato',
+                  style: TextStyle(
+                    color: AppColors.subtitle,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _history.length,
+            itemBuilder: (context, index) {
+              final item = _history[index];
+              return Dismissible(
+                key: Key(item['topic'] ?? 'item_$index'),
+                direction: DismissDirection.endToStart,
+                onDismissed: (direction) {
+                  setState(() {
+                    _history.removeAt(index);
+                  });
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('${item['topic']} eliminato'),
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                },
+                background: Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.red,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  alignment: Alignment.centerRight,
+                  padding: const EdgeInsets.only(right: 20),
+                  child: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                ),
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedHistoryTopic = item['topic'];
+                    });
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.card,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.03),
+                          blurRadius: 10,
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item['topic'] ?? 'Senza titolo',
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.text,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                'Salvato: ${item['date']}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.subtitle,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.arrow_forward,
+                          color: AppColors.blue,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _buildGridItem(
+    String label,
+    String value,
+    IconData icon,
+    Color bg,
+    Color accent,
+    VoidCallback onTap,
+  ) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(25),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(40),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: accent, size: 32),
+            const SizedBox(height: 15),
+            Text(
+              label,
+              style: TextStyle(
+                color: accent,
+                fontSize: 11,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              value,
+              style: const TextStyle(
+                color: AppColors.text,
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
