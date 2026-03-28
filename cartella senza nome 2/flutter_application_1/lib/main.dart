@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:http/http.dart' as http;
 import 'dart:async';
+import 'dart:convert';
 
 void main() {
   runApp(const MyApp());
@@ -50,9 +51,32 @@ class _HomeScreenState extends State<HomeScreen> {
   String _summary = '';
   bool _loading = false;
   String _currentTopic = '';
+  String _imageUrl = '';
   final List<Map<String, String>> _history = [];
   bool _showHistory = false;
   String? _selectedHistoryTopic;
+
+  Future<String> _getImageUrl(String topic) async {
+    try {
+      final response = await http.get(
+        Uri.parse('https://en.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(topic)}&prop=pageimages&format=json&pithumbsize=400'),
+      ).timeout(const Duration(seconds: 5));
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        final pages = data['query']['pages'] as Map;
+        
+        for (var page in pages.values) {
+          if (page.containsKey('thumbnail')) {
+            return page['thumbnail']['source'] ?? '';
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Errore nel recupero immagine: $e');
+    }
+    return '';
+  }
 
   Future<void> _generateSummary() async {
     final topic = _controller.text.trim();
@@ -65,6 +89,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // Simulating API call
     await Future.delayed(const Duration(seconds: 1));
+
+    // Recupera l'immagine da Wikipedia
+    final imageUrl = await _getImageUrl(topic);
 
     String result = '''RIASSUNTO COMPLETO: "$topic"
 
@@ -102,6 +129,7 @@ Dibattiti accesi e spesso aspri caratterizzano la comunità di esperti e profess
 
     setState(() {
       _summary = result;
+      _imageUrl = imageUrl;
       _loading = false;
     });
   }
@@ -393,38 +421,83 @@ Dibattiti accesi e spesso aspri caratterizzano la comunità di esperti e profess
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Immagine decorativa con icona
+                // Immagine dell'argomento da Wikipedia
                 Container(
                   width: double.infinity,
-                  height: 200,
+                  height: 250,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [AppColors.blue.withOpacity(0.1), AppColors.blue.withOpacity(0.05)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
                     borderRadius: BorderRadius.circular(20),
+                    color: Colors.grey[200],
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.lightbulb_outline_rounded,
-                        size: 80,
-                        color: AppColors.blue,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Riassunto: $_currentTopic',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.text,
+                  child: _imageUrl.isNotEmpty
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Image.network(
+                            _imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [AppColors.blue.withOpacity(0.1), AppColors.blue.withOpacity(0.05)],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.lightbulb_outline_rounded,
+                                      size: 80,
+                                      color: AppColors.blue,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      'Riassunto: $_currentTopic',
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.text,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        )
+                      : Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [AppColors.blue.withOpacity(0.1), AppColors.blue.withOpacity(0.05)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const SizedBox(
+                                width: 50,
+                                height: 50,
+                                child: CircularProgressIndicator(
+                                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.blue),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'Caricamento immagine...',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: AppColors.subtitle,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
                 ),
                 const SizedBox(height: 20),
                 Row(
