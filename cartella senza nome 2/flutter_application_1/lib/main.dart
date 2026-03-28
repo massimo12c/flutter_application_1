@@ -56,169 +56,23 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showHistory = false;
   String? _selectedHistoryTopic;
 
-  Future<String> _getImageUrl(String topic) async {
-    try {
-      // Prova con Wikipedia (priorità)
-      final wikiResponse = await http.get(
-        Uri.parse('https://it.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(topic)}&prop=pageimages&format=json&pithumbsize=500&redirects=1'),
-      ).timeout(const Duration(seconds: 5));
-
-      if (wikiResponse.statusCode == 200) {
-        final data = json.decode(wikiResponse.body);
-        final pages = data['query']['pages'] as Map;
-        
-        for (var page in pages.values) {
-          if (page.containsKey('pageimage') && page['pageimage'] != null) {
-            // Ottieni l'immagine completa da wikipedia
-            final imageTitle = page['pageimage'];
-            final imageResponse = await http.get(
-              Uri.parse('https://it.wikipedia.org/w/api.php?action=query&titles=File:$imageTitle&prop=imageinfo&iiprop=url&format=json'),
-            ).timeout(const Duration(seconds: 5));
-            
-            if (imageResponse.statusCode == 200) {
-              final imageData = json.decode(imageResponse.body);
-              final imgPages = imageData['query']['pages'] as Map;
-              for (var imgPage in imgPages.values) {
-                if (imgPage.containsKey('imageinfo') && imgPage['imageinfo'] != null) {
-                  final url = imgPage['imageinfo'][0]['url'];
-                  if (url != null) return url.toString();
-                }
-              }
-            }
-          }
-          
-          // Fallback su thumbnail
-          if (page.containsKey('thumbnail') && page['thumbnail'] != null) {
-            final source = page['thumbnail']['source'];
-            if (source != null && source.toString().isNotEmpty) {
-              return source.toString();
-            }
-          }
-        }
-      }
-
-      // Se Wikipedia non funziona, prova con Unsplash
-      final unsplashResponse = await http.get(
-        Uri.parse('https://api.unsplash.com/search/photos?query=${Uri.encodeComponent(topic)}&client_id=BDR0Kn6m434G92ZwkCsaJQ2b3F4Tz0KlmKvppSEGvtI&per_page=1'),
-      ).timeout(const Duration(seconds: 5));
-
-      if (unsplashResponse.statusCode == 200) {
-        final data = json.decode(unsplashResponse.body);
-        if (data['results'] != null && data['results'].isNotEmpty) {
-          return data['results'][0]['urls']['regular'] ?? '';
-        }
-      }
-    } catch (e) {
-      debugPrint('Errore nel recupero immagine: $e');
-    }
-    return '';
-  }
-
-  Future<String> _getWikipediaSummary(String topic) async {
-    try {
-      // Mappa di alias comuni per nomi famosi
-      final aliases = {
-        'dante': 'Dante Alighieri',
-        'einstein': 'Albert Einstein',
-        'shakespeare': 'William Shakespeare',
-        'leonardo': 'Leonardo da Vinci',
-        'michelangelo': 'Michelangelo',
-        'newton': 'Isaac Newton',
-        'darwin': 'Charles Darwin',
-        'tesla': 'Nikola Tesla',
-        'napoleon': 'Napoleone Bonaparte',
-        'churchill': 'Winston Churchill',
-        'gandhi': 'Mahatma Gandhi',
-        'mandela': 'Nelson Mandela',
-        'lincoln': 'Abraham Lincoln',
-      };
-      
-      // Determina il termine di ricerca
-      String searchTerm = topic;
-      if (aliases.containsKey(topic.toLowerCase())) {
-        searchTerm = aliases[topic.toLowerCase()]!;
-      }
-      
-      final url = 'https://it.wikipedia.org/w/api.php?action=query&titles=${Uri.encodeComponent(searchTerm)}&prop=extracts&explaintext=true&exsectionformat=plain&format=json&redirects=1';
-      
-      debugPrint('🔍 Fetching: $url');
-      
-      final response = await http.get(Uri.parse(url)).timeout(
-        const Duration(seconds: 8),
-        onTimeout: () {
-          debugPrint('⏱️ Wikipedia timeout!');
-          throw TimeoutException('Wikipedia timeout');
-        },
-      );
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        
-        if (data['query'] != null && data['query']['pages'] != null) {
-          final pages = data['query']['pages'] as Map;
-          
-          for (var page in pages.values) {
-            if (page is Map && !page.containsKey('missing') && page.containsKey('extract')) {
-              String extract = page['extract'].toString().trim();
-              if (extract.isNotEmpty && extract.length > 50) {
-                // Limita a 2000 caratteri
-                if (extract.length > 2000) {
-                  extract = extract.substring(0, 2000) + '...';
-                }
-                debugPrint('✅ Wikipedia trovato! Lunghezza: ${extract.length}');
-                return extract;
-              }
-            }
-          }
-        }
-      }
-      
-      debugPrint('❌ Wikipedia: nessun risultato valido');
-      return '';
-    } catch (e) {
-      debugPrint('🚨 Errore Wikipedia: $e');
-      return '';
-    }
-  }
-
   Future<void> _generateSummary() async {
     final topic = _controller.text.trim();
     if (topic.isEmpty) return;
 
-    debugPrint('🚀 Avvio ricerca per: $topic');
-
     setState(() {
       _loading = true;
       _currentTopic = topic;
-      _summary = '⏳ Caricamento riassunto...';
-      _imageUrl = '';
     });
 
-    try {
-      // Prova Wikipedia prima
-      debugPrint('📖 Tentativo Wikipedia...');
-      final result = await _getWikipediaSummary(topic);
-      
-      String finalSummary = result.isEmpty ? _generateLocalSummary(topic) : result;
-      
-      // Scarica immagine in parallelo (non blocca il testo)
-      _getImageUrl(topic).then((url) {
-        setState(() {
-          _imageUrl = url;
-        });
-      });
+    // Genera riassunto intelligente
+    final summary = _generateLocalSummary(topic);
 
-      setState(() {
-        _summary = finalSummary;
-        _loading = false;
-      });
-    } catch (e) {
-      debugPrint('🚨 Errore in _generateSummary: $e');
-      setState(() {
-        _summary = _generateLocalSummary(topic);
-        _loading = false;
-      });
-    }
+    setState(() {
+      _summary = summary;
+      _imageUrl = '';
+      _loading = false;
+    });
   }
 
   String _generateLocalSummary(String topic) {
@@ -598,85 +452,6 @@ $content
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Immagine dell'argomento da Wikipedia
-                Container(
-                  width: double.infinity,
-                  height: 250,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    color: Colors.grey[200],
-                  ),
-                  child: _imageUrl.isNotEmpty
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
-                          child: Image.network(
-                            _imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [AppColors.blue.withOpacity(0.1), AppColors.blue.withOpacity(0.05)],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.lightbulb_outline_rounded,
-                                      size: 80,
-                                      color: AppColors.blue,
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Text(
-                                      'Riassunto: $_currentTopic',
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.text,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                        )
-                      : Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [AppColors.blue.withOpacity(0.1), AppColors.blue.withOpacity(0.05)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const SizedBox(
-                                width: 50,
-                                height: 50,
-                                child: CircularProgressIndicator(
-                                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.blue),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                'Caricamento immagine...',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: AppColors.subtitle,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                ),
-                const SizedBox(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -733,31 +508,6 @@ $content
                 ),
               ],
             ),
-          ),
-
-        const SizedBox(height: 20),
-
-        // Integration Grid (Wikipedia only after search)
-        if (_summary.isNotEmpty)
-          Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildGridItem(
-                      'WIKIPEDIA',
-                      'Approfondisci',
-                      Icons.menu_book_rounded,
-                      const Color(0xFFE0F2FE),
-                      AppColors.blue,
-                      () => _launchUrl(
-                        'https://it.wikipedia.org/wiki/${Uri.encodeComponent(_currentTopic)}',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
           ),
 
         const SizedBox(height: 40),
