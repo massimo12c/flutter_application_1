@@ -439,6 +439,8 @@ $wikiSummary''';
                     Expanded(
                       child: TextField(
                         controller: _controller,
+                        autofocus: true,
+                        enabled: !_loading,
                         decoration: const InputDecoration(
                           hintText: 'Cosa vuoi riassumere?',
                           border: InputBorder.none,
